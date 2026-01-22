@@ -111,18 +111,20 @@ export default function AdminPanel() {
 
   // Redirect if not authenticated or not admin
   useEffect(() => {
-    if (!authLoading && !user) {
-      router.push('/login');
-    } else if (!authLoading && user?.role !== 'admin') {
-      router.push('/kitchen');
+    if (!authLoading) {
+      if (!user) {
+        router.replace('/login');
+      } else if (user.role !== 'admin') {
+        router.replace('/kitchen');
+      }
     }
   }, [authLoading, user, router]);
 
   useEffect(() => {
-    if (user?.role === 'admin') {
+    if (!authLoading && user?.role === 'admin') {
       fetchData();
     }
-  }, [user]);
+  }, [authLoading, user]);
 
   useEffect(() => {
     if (activeTab === 'analytics' && user?.role === 'admin') {
@@ -470,16 +472,13 @@ export default function AdminPanel() {
     fetchSessions();
   };
 
-  if (authLoading || isLoading) {
+  // Show loading spinner while checking auth or if not authorized (redirect will happen)
+  if (authLoading || !user || user.role !== 'admin' || isLoading) {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div>
       </div>
     );
-  }
-
-  if (!user || user.role !== 'admin') {
-    return null;
   }
 
   return (

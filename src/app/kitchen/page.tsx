@@ -34,7 +34,7 @@ export default function KitchenDashboard() {
   // Redirect if not authenticated
   useEffect(() => {
     if (!authLoading && !user) {
-      router.push('/login');
+      router.replace('/login');
     }
   }, [authLoading, user, router]);
 
@@ -98,16 +98,13 @@ export default function KitchenDashboard() {
     return `${diff} ${t('minsAgo')}`;
   };
 
-  if (authLoading || isLoading) {
+  // Show loading spinner while checking auth or if not authorized (redirect will happen)
+  if (authLoading || !user || isLoading) {
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div>
       </div>
     );
-  }
-
-  if (!user) {
-    return null;
   }
 
   return (
