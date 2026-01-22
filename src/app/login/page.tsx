@@ -58,11 +58,23 @@ export default function LoginPage() {
         return;
       }
 
-      // Redirect based on role
+      // Verify session was created by checking it
+      await new Promise(resolve => setTimeout(resolve, 100)); // Small delay for cookie to be set
+
+      const sessionCheck = await fetch('/api/auth/session');
+      const sessionData = await sessionCheck.json();
+
+      if (!sessionData.authenticated) {
+        setError('Session could not be created. Please check database configuration.');
+        setIsLoading(false);
+        return;
+      }
+
+      // Redirect based on role using window.location for full page reload
       if (data.user.role === 'admin') {
-        router.push('/admin');
+        window.location.href = '/admin';
       } else {
-        router.push('/kitchen');
+        window.location.href = '/kitchen';
       }
     } catch (e) {
       console.error('Login error:', e);
